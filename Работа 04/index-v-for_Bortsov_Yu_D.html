@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вертикальная ось</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Вертикальная ось</h1>
+        <p><label>Шаг засечек
+            <input type="range" min="0" max="3" v-model.number="index">
+            {{ step }} пкс
+        </label></p>
+        <p>
+            <label>Начало <input type="number" v-model.number="start"></label>
+            <label>Конец <input type="number" v-model.number="end"></label>
+        </p>
+        <p><label><input type="checkbox" v-model="down"> Стрелка вниз</label></p>
+        <p v-if="start === '' || end === ''">Заполните обе границы диапазона.</p>
+
+        <svg width="540" height="960" style="border: 1px solid black"
+             stroke="black" stroke-width="2">
+            <line x1="50" y1="50" x2="50" y2="910" />
+            <line x1="50" :y1="tip" x2="42" :y2="base" />
+            <line x1="50" :y1="tip" x2="58" :y2="base" />
+
+            <line v-for="i in count + 1" :key="'main' + i"
+                  x1="36" x2="64" :y1="y(i - 1)" :y2="y(i - 1)" />
+            <line v-for="i in count" :key="'half' + i"
+                  x1="43" x2="57" :y1="y(i - 0.5)" :y2="y(i - 0.5)" />
+            <text v-for="i in count + 1" :key="'num' + i" stroke="none"
+                  x="70" :y="y(i - 1) + 15">{{ marker(i - 1) }}</text>
+        </svg>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    steps: [43, 86, 172, 215],
+                    index: 1, start: 0, end: 100, down: false
+                };
+            },
+            computed: {
+                step() { return this.steps[this.index]; },
+                count() { return 860 / this.step; },
+                tip() { return this.down ? 910 : 50; },
+                base() { return this.down ? 894 : 66; }
+            },
+            methods: {
+                y(i) {
+                    return this.down ? 50 + i * this.step : 910 - i * this.step;
+                },
+                marker(i) {
+                    if (this.start === "" || this.end === "") return "";
+                    const value = this.start + (this.end - this.start) * i / this.count;
+                    return Number(value.toFixed(8));
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

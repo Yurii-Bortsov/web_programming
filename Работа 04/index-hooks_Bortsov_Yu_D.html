@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Высота элементов</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Высота элементов</h1>
+        <button @click="visible = !visible" :disabled="!exists">
+            {{ visible ? 'Скрыть' : 'Показать' }}
+        </button>
+        <button @click="togglePanel">
+            {{ exists ? 'Удалить' : 'Создать' }}
+        </button>
+
+        <keep-alive v-if="exists">
+            <control-panel v-if="visible" @log="addLog"></control-panel>
+        </keep-alive>
+
+        <h2>Журнал событий</h2>
+        <ol>
+            <li v-for="(entry, i) in log" :key="i">{{ entry }}</li>
+        </ol>
+    </main>
+
+    <template id="panel">
+        <h2>Элементы управления</h2>
+        <p>Число строк
+            <button @click="rows--" :disabled="rows <= 2">−</button>
+            {{ rows }}
+            <button @click="rows++" :disabled="rows >= 8">+</button>
+        </p>
+        <div ref="controls" style="display: grid; width: 280px; gap: 8px">
+            <textarea v-model="note" :rows="rows" style="resize: none"
+                      aria-label="Заметка"></textarea>
+            <select :size="rows" aria-label="Предметы">
+                <option v-for="name in subjects" :key="name">{{ name }}</option>
+            </select>
+            <button :style="{ padding: rows + 'px' }" @click="note = ''">
+                Очистить заметку
+            </button>
+        </div>
+        <p>Поле — {{ heights[0] }} пкс, список — {{ heights[1] }} пкс,
+            кнопка — {{ heights[2] }} пкс.</p>
+        <p>Высота элементов без отступов между ними — {{ total }} пкс.</p>
+        <error-test></error-test>
+    </template>
+
+    <script src="vue.global.js"></script>
+    <script>
+        const app = Vue.createApp({
+            data() {
+                return { exists: true, visible: true, log: [] };
+            },
+            methods: {
+                togglePanel() {
+                    this.visible = true;
+                    this.exists = !this.exists;
+                },
+                addLog(entry) {
+                    this.log.push(entry);
+                    if (this.log.length > 10) this.log.shift();
+                }
+            }
+        });
+
+        app.component("control-panel", {
+            template: "#panel",
+            emits: ["log"],
+            data() {
+                return {
+                    rows: 3,
+                    note: "",
+                    subjects: ["HTML", "JavaScript", "Vue", "SVG", "CSS"],
+                    heights: [0, 0, 0]
+                };
+            },
+            computed: {
+                total() {
+                    return this.heights[0] + this.heights[1] + this.heights[2];
+                }
+            },
+            methods: {
+                measure() {
+                    this.$nextTick(() => {
+                        const controls = this.$refs.controls;
+                        if (!controls) return;
+                        for (let i = 0; i < controls.children.length; i++) {
+                            const box = controls.children[i].getBoundingClientRect();
+                            if (this.heights[i] !== box.height) {
+                                this.heights[i] = box.height;
+                            }
+                        }
+                    });
+                }
+            },
+            beforeCreate() { this.$emit("log", "beforeCreate"); },
+            created() { this.$emit("log", "created"); },
+            beforeMount() { this.$emit("log", "beforeMount"); },
+            mounted() {
+                this.$emit("log", "mounted");
+                this.measure();
+            },
+            beforeUpdate() { this.$emit("log", "beforeUpdate"); },
+            updated() {
+                this.$emit("log", "updated");
+                this.measure();
+            },
+            activated() {
+                this.$emit("log", "activated");
+                this.measure();
+            },
+            deactivated() { this.$emit("log", "deactivated"); },
+            beforeUnmount() { this.$emit("log", "beforeUnmount"); },
+            unmounted() { this.$emit("log", "unmounted"); },
+            errorCaptured(error) {
+                this.$emit("log", "errorCaptured — " + error.message);
+                return false;
+            },
+            renderTracked(event) { console.log("renderTracked", event.key); },
+            renderTriggered(event) { console.log("renderTriggered", event.key); }
+        });
+
+        app.component("error-test", {
+            template: '<button @click="test">Проверить перехват ошибки</button>',
+            methods: {
+                test() { throw new Error("Пробная ошибка"); }
+            }
+        });
+
+        app.mount("#app");
+    </script>
+</body>
+</html>

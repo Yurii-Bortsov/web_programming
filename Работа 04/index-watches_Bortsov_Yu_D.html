@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пропорция 3:4</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Пропорция 3:4</h1>
+        <p><label>Ширина, пкс
+            <input type="number" min="3" step="3" v-model.number="width"
+                   @change="width = 3 * scale" @blur="width = 3 * scale">
+        </label></p>
+        <p><label>Высота, пкс
+            <input type="number" min="4" step="4" v-model.number="height"
+                   @change="height = 4 * scale" @blur="height = 4 * scale">
+        </label></p>
+        <p>После ввода нажмите Enter или перейдите в другое поле.</p>
+        <p>Размер SVG — {{ 3 * scale }} × {{ 4 * scale }} пкс</p>
+        <svg :width="3 * scale" :height="4 * scale"
+             style="outline: 1px solid black; background: lightblue"></svg>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return { width: 240, height: 320, scale: 80 };
+            },
+            watch: {
+                width(value) {
+                    if (value > 0 && value !== 3 * this.scale) {
+                        this.scale = Math.max(1, Math.round(value / 3));
+                        this.height = 4 * this.scale;
+                    }
+                },
+                height(value) {
+                    if (value > 0 && value !== 4 * this.scale) {
+                        this.scale = Math.max(1, Math.round(value / 4));
+                        this.width = 3 * this.scale;
+                    }
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>
