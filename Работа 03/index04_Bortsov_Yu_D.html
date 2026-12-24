@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Светофор</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Светофор</h1>
+        <p>
+            <label><input type="radio" v-model="mode" value="on">Включён</label>
+            <label><input type="radio" v-model="mode" value="pause">Приостановлен</label>
+            <label><input type="radio" v-model="mode" value="off">Выключен</label>
+        </p>
+
+        <table cellpadding="6" style="background: #222; color: white; font-size: 24px">
+            <tr>
+                <td><div :style="lamp('red')"></div></td>
+                <td width="55" align="center">
+                    <span v-if="mode === 'on' && signal === 'red'">{{ seconds }}</span>
+                    <span v-else>–</span>
+                </td>
+            </tr>
+            <tr>
+                <td><div :style="lamp('yellow')"></div></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><div :style="lamp('green')"></div></td>
+                <td align="center">
+                    <span v-if="mode === 'on' && signal === 'green'">{{ seconds }}</span>
+                    <span v-else>–</span>
+                </td>
+            </tr>
+        </table>
+
+        <p><label><input type="checkbox" v-model="settings">Настройки</label></p>
+        <div v-if="settings">
+            <p><label>Зелёный, с
+                <input type="number" min="1" max="99" v-model.number="green">
+            </label></p>
+            <p><label>Красный, с
+                <input type="number" min="1" max="99" v-model.number="red">
+            </label></p>
+            <p><label>Интервал мигания жёлтого
+                <select v-model.number="blink">
+                    <option value="250">0,25 с</option>
+                    <option value="500">0,5 с</option>
+                    <option value="1000">1 с</option>
+                </select>
+            </label></p>
+            <p v-if="!valid">Введите целое число от 1 до 99 секунд.</p>
+            <p v-else>Новое время действует со следующего включения сигнала.</p>
+        </div>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    mode: "off", signal: "green", seconds: 0,
+                    green: 10, red: 10, blink: 500,
+                    settings: false, yellowOn: false, timer: null
+                };
+            },
+            computed: {
+                valid() {
+                    return this.validTime(this.green) && this.validTime(this.red);
+                }
+            },
+            watch: {
+                mode() {
+                    this.changeMode();
+                },
+                blink() {
+                    if (this.mode === "pause") this.changeMode();
+                }
+            },
+            methods: {
+                validTime(time) {
+                    return Number.isInteger(time) && time >= 1 && time <= 99;
+                },
+                lamp(color) {
+                    let active = this.mode === "on" && this.signal === color;
+                    if (this.mode === "pause") {
+                        active = color === "yellow" && this.yellowOn;
+                    }
+                    return {
+                        width: "60px", height: "60px", borderRadius: "50%",
+                        backgroundColor: active ? color : "#555"
+                    };
+                },
+                changeMode() {
+                    clearInterval(this.timer);
+                    if (this.mode === "on") {
+                        if (this.seconds === 0) this.startGreen();
+                        this.timer = setInterval(this.tick, 1000);
+                    } else if (this.mode === "pause") {
+                        this.yellowOn = true;
+                        this.timer = setInterval(() => {
+                            this.yellowOn = !this.yellowOn;
+                        }, this.blink);
+                    } else {
+                        this.seconds = 0;
+                    }
+                },
+                startGreen() {
+                    this.signal = "green";
+                    this.seconds = this.validTime(this.green) ? this.green : 10;
+                },
+                tick() {
+                    this.seconds--;
+                    if (this.seconds > 0) return;
+
+                    if (this.signal === "green") {
+                        this.signal = "yellow";
+                        this.seconds = 3;
+                    } else if (this.signal === "yellow") {
+                        this.signal = "red";
+                        this.seconds = this.validTime(this.red) ? this.red : 10;
+                    } else {
+                        this.startGreen();
+                    }
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

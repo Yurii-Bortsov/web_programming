@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Выбор цвета</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Выбор цвета</h1>
+        <label>Цвет
+            <input type="color" v-bind:value="color"
+                   v-on:input="color = $event.target.value">
+        </label>
+        <div style="display: inline-block; width: 120px; height: 60px;
+                    vertical-align: middle; border: 1px solid gray"
+             v-bind:style="{ backgroundColor: color }"></div>
+        <p>HEX-код: {{ color }}</p>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return { color: "#3377cc" };
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

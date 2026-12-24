@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка HEX-кода</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Проверка HEX-кода</h1>
+        <p>
+            <label>HEX-код цвета
+                <input type="text" v-model="color" placeholder="#ff0000">
+            </label>
+        </p>
+        <div style="width: 200px; height: 200px; box-sizing: border-box"
+             :style="{ backgroundColor: valid ? color : 'white',
+                       border: valid ? '1px solid gray' : '3px solid red' }">
+        </div>
+        <p>{{ valid ? color : "Введите # и шесть цифр или букв от A до F" }}</p>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return { color: "#ff0000" };
+            },
+            computed: {
+                valid() {
+                    return /^#[0-9a-f]{6}$/i.test(this.color);
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

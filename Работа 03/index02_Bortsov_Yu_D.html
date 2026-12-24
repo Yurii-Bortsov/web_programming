@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настройка шрифта</title>
+</head>
+<body>
+    <main id="app">
+        <h1>Настройка шрифта</h1>
+        <button v-on:click="changeFont">Шрифт</button>
+        <button v-on:click="changeSize">Размер</button>
+        <button v-on:click="changeColor">Цвет</button>
+        <p>
+            <font :face="fonts[fontIndex]" :size="size"
+                  :color="colors[colorIndex]">Пример текста</font>
+        </p>
+        <p>{{ fonts[fontIndex] }}, размер {{ size }}, {{ colors[colorIndex] }}</p>
+    </main>
+
+    <script src="vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    fonts: ["Courier New", "Book Antiqua", "Tahoma"],
+                    colors: ["red", "green", "blue"],
+                    fontIndex: 0,
+                    colorIndex: 0,
+                    size: 1
+                };
+            },
+            methods: {
+                changeFont() {
+                    this.fontIndex = (this.fontIndex + 1) % this.fonts.length;
+                },
+                changeSize() {
+                    this.size = this.size % 6 + 1;
+                },
+                changeColor() {
+                    this.colorIndex = (this.colorIndex + 1) % this.colors.length;
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>
